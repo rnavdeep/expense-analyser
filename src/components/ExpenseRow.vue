@@ -300,7 +300,7 @@
 import { computed, defineComponent, ref } from 'vue'
 import type { ExpenseListDataDto } from '../models/ExpenseCreateForm'
 import { UpdateExpenseDto } from '../models/ExpenseCreateForm'
-import { CreateDocumentDto, type DocumentDialogDto } from '../models/DocumentDialogDto'
+import type { DocumentDialogDto } from '../models/DocumentDialogDto'
 import type { UserAssignedDto } from '../models/UserAssignedDto'
 import type { UserDto } from '../models/UserDto'
 import { useExpenseStore } from '../stores/Expense'
@@ -578,7 +578,7 @@ export default defineComponent({
       if (!file) return
       try {
         isAttaching.value = true
-        await docStore.uploadExpenseDoc(new CreateDocumentDto(props.expense.id, file))
+        await docStore.uploadExpenseDoc(props.expense.id, file)
         await loadDocuments()
       } catch (error) {
         console.error('Error attaching document:', error)

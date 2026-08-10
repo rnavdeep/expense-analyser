@@ -107,6 +107,12 @@ const router = createRouter({
       name: 'Categories',
       component: () => import('../views/CategoriesView.vue'),
       meta: { requiresLogin: true, title: 'Categories', description: 'Set monthly spending limits' }
+    },
+    {
+      path: '/failedJobs',
+      name: 'DeadLetterQueue',
+      component: () => import('../views/DeadLetterQueueView.vue'),
+      meta: { requiresLogin: true, title: 'Failed Jobs', description: 'Documents that failed automatic processing' }
     }
   ]
 })

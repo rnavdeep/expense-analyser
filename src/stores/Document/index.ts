@@ -1,14 +1,15 @@
 import { defineStore } from 'pinia'
 import DocumentService from '@/services/DocumentService'
 import { DocumentDialogDto } from '@/models/DocumentDialogDto' // Import your DTO type
-import ExpenseService from '@/services/ExpenseService'
+import { validateDocumentFile } from '@/utils/fileUpload'
 
 // Define the Pinia store
 export const useDocumentStore = defineStore('document', {
   state: () => ({
     documents: [] as DocumentDialogDto[],
     loading: false,
-    alertMessage: ''
+    alertMessage: '',
+    uploadProgress: 0
   }),
 
   actions: {
@@ -33,27 +34,39 @@ export const useDocumentStore = defineStore('document', {
         throw new Error('Failed to delete document')
       }
     },
-    async uploadExpenseDoc(data: any) {
-      if (!data.id || !data.file) {
+    async uploadExpenseDoc(expenseId: string, file: File) {
+      if (!expenseId || !file) {
         throw new Error('All fields are required to upload an expense document.')
       }
 
-      try {
-        this.loading = true
-        // Call ExpenseService to create the new expense
-        const resp = await ExpenseService.UploadExpenseDoc(data)
+      const validationError = validateDocumentFile(file)
+      if (validationError) {
+        this.alertMessage = validationError
+        throw new Error(validationError)
+      }
 
-        if (resp) {
-          this.documents.push(resp)
-          this.loading = false
-          this.alertMessage = 'Success'
-        } else {
-          throw new Error('Unsuccessful')
-        }
+      this.loading = true
+      this.uploadProgress = 0
+      try {
+        const presigned = await DocumentService.CreatePresignedUpload({
+          expenseId,
+          fileName: file.name,
+          contentType: file.type,
+          fileSize: file.size
+        })
+        await DocumentService.PutFileToS3(presigned.uploadUrl, file, (pct) => {
+          this.uploadProgress = pct
+        })
+        const confirmed = await DocumentService.ConfirmUpload(presigned.documentId)
+
+        const doc = new DocumentDialogDto(confirmed.id, confirmed.name, confirmed.url, confirmed.jobStatus)
+        this.documents.push(doc)
+        this.alertMessage = 'Success'
       } catch (error) {
-        // this.uploadSuccess = false
+        this.alertMessage = error instanceof Error ? error.message : 'Failed to upload document'
+        throw error
       } finally {
-        // this.isUploading = false
+        this.loading = false
       }
     }
   },

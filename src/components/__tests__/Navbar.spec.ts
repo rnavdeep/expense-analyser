@@ -57,7 +57,8 @@ describe('Navbar.vue', () => {
       '/categories',
       '/sharedExpenses',
       '/docResults',
-      '/friends'
+      '/friends',
+      '/failedJobs'
     ])
     expect(vm.initials).toBe('AL')
   })
