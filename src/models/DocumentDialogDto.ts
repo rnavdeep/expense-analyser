@@ -10,12 +10,23 @@ export class DocumentDialogDto {
     this.jobStatus = jobStatus
   }
 }
-export class CreateDocumentDto {
-  id: any
-  file: Object
 
-  constructor(id: any, file: Object) {
-    this.id = id
-    this.file = file
-  }
+export interface PresignedUploadRequest {
+  expenseId: string
+  fileName: string
+  contentType: string
+  fileSize: number
+}
+
+export interface PresignedUploadResponse {
+  documentId: string
+  uploadUrl: string
+  expiresAt: string
+}
+
+export interface UploadedDocumentDto {
+  id: string
+  name: string
+  url: string
+  jobStatus: any
 }

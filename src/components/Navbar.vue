@@ -138,7 +138,8 @@ export default defineComponent({
       { title: 'Categories', to: '/categories', icon: 'mdi-wallet-outline' },
       { title: 'Shared With Me', to: '/sharedExpenses', icon: 'mdi-account-multiple' },
       { title: 'Results', to: '/docResults', icon: 'mdi-file-chart' },
-      { title: 'Friends', to: '/friends', icon: 'mdi-account-group' }
+      { title: 'Friends', to: '/friends', icon: 'mdi-account-group' },
+      { title: 'Failed Jobs', to: '/failedJobs', icon: 'mdi-alert-octagon-outline' }
     ]
 
     const initials = computed(() => {

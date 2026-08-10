@@ -277,9 +277,7 @@ describe('ExpenseRow.vue', () => {
     const file = new File(['content'], 'invoice.pdf')
     await vm.onAttachDocument({ target: { files: [file], value: '' } })
 
-    expect(docStoreMock.uploadExpenseDoc).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'e1', file })
-    )
+    expect(docStoreMock.uploadExpenseDoc).toHaveBeenCalledWith('e1', file)
     expect(expenseStoreMock.GetDocByExpenseId).toHaveBeenCalledTimes(2)
     expect(vm.documents).toHaveLength(1)
     expect(vm.isAttaching).toBe(false)

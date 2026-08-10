@@ -47,12 +47,12 @@
           </div>
 
           <div class="loading" v-if="isDocumentUploading">
-            <v-progress-circular
+            <v-progress-linear
               color="secondary"
-              indeterminate
-              :size="40"
-              :width="4"
-            ></v-progress-circular>
+              :model-value="uploadProgress"
+              height="8"
+              rounded
+            ></v-progress-linear>
           </div>
 
           <!-- Alert Messages -->
@@ -78,7 +78,6 @@
 <script lang="ts">
 import { computed, ref } from 'vue'
 import { defineComponent } from 'vue'
-import { CreateDocumentDto } from '../models/DocumentDialogDto'
 import { useExpenseStore } from '../stores/Expense'
 import { useDocumentStore } from '../stores/Document'
 export default defineComponent({
@@ -98,6 +97,7 @@ export default defineComponent({
     const documents = computed(() => docStore.documents)
     const isDocumentUploading = computed(() => docStore.loading)
     const alertMessage = computed(() => docStore.alertMessage)
+    const uploadProgress = computed(() => docStore.uploadProgress)
 
     const formInput = ref({
       file: null as File | null
@@ -109,11 +109,12 @@ export default defineComponent({
       if (input.files) {
         formInput.value.file = input.files[0]
       }
-      if (formInput.value.file) {
-        const uploadData = new CreateDocumentDto(expenseId.value, formInput.value.file)
-        // Call the store function to upload the document
-        const result = await docStore.uploadExpenseDoc(uploadData)
-        console.log(result)
+      if (formInput.value.file && expenseId.value) {
+        try {
+          await docStore.uploadExpenseDoc(expenseId.value, formInput.value.file)
+        } catch (error) {
+          console.error('Error uploading document:', error)
+        }
         // Reset the form after 1 second
         setTimeout(() => {
           docStore.alertMessage = ''
@@ -140,7 +141,8 @@ export default defineComponent({
       fileInput,
       deleteFile,
       isDocumentUploading,
-      alertMessage
+      alertMessage,
+      uploadProgress
     }
   }
 })
