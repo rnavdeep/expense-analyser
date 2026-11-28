@@ -24,6 +24,9 @@ const authStoreMock = vi.hoisted(() => ({
   userName: 'nav'
 }))
 
+const routeMock = vi.hoisted(() => ({ query: {} as Record<string, string> }))
+
+vi.mock('vue-router', () => ({ useRoute: () => routeMock }))
 vi.mock('@/stores/Expense', () => ({ useExpenseStore: () => expenseStoreMock }))
 vi.mock('@/stores/Friends', () => ({ useFriendsStore: () => friendsStoreMock }))
 vi.mock('@/stores/Auth', () => ({ useAuthStore: () => authStoreMock }))
@@ -64,6 +67,7 @@ const selectExpenseAndDocument = async (wrapper: ReturnType<typeof shallowMount>
 describe('DocumentResultPage.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    routeMock.query = {}
     expenseStoreMock.GetExpensesDropdown.mockResolvedValue(undefined)
     expenseStoreMock.GetDocByExpenseId.mockResolvedValue([{ id: 'd1', name: 'Doc' }])
     expenseStoreMock.GetDocResults.mockResolvedValue({
@@ -211,5 +215,42 @@ describe('DocumentResultPage.vue', () => {
     await (wrapper.vm as any).assignAllTo('1')
 
     expect((wrapper.vm as any).assignAllError).toBe('Users must be friends.')
+  })
+
+  it('preselects the expense and document from the URL and loads the results', async () => {
+    routeMock.query = { expenseId: 'e1', docId: 'd1' }
+    const wrapper = shallowMount(DocumentResultPage)
+    await flushPromises()
+
+    const vm = wrapper.vm as any
+    expect(vm.selectedExpense).toEqual({ id: 'e1', title: 'Expense' })
+    expect(vm.selectedDocument).toEqual({ id: 'd1', name: 'Doc' })
+    expect(expenseStoreMock.GetDocResults).toHaveBeenCalledWith('e1', 'd1')
+    expect(vm.isSummaryAvailable).toBe(true)
+  })
+
+  it('preselects only the expense when the URL has no document', async () => {
+    routeMock.query = { expenseId: 'e1' }
+    const wrapper = shallowMount(DocumentResultPage)
+    await flushPromises()
+
+    const vm = wrapper.vm as any
+    expect(vm.selectedExpense).toEqual({ id: 'e1', title: 'Expense' })
+    expect(vm.documents).toEqual([{ id: 'd1', name: 'Doc' }])
+    expect(vm.selectedDocument).toBeNull()
+    expect(expenseStoreMock.GetDocResults).not.toHaveBeenCalled()
+  })
+
+  it('ignores URL ids that do not match an expense or document', async () => {
+    routeMock.query = { expenseId: 'missing', docId: 'd1' }
+    const first = shallowMount(DocumentResultPage)
+    await flushPromises()
+    expect((first.vm as any).selectedExpense).toBeNull()
+
+    routeMock.query = { expenseId: 'e1', docId: 'missing' }
+    const second = shallowMount(DocumentResultPage)
+    await flushPromises()
+    expect((second.vm as any).selectedDocument).toBeNull()
+    expect(expenseStoreMock.GetDocResults).not.toHaveBeenCalled()
   })
 })
