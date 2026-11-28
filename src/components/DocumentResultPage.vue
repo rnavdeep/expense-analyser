@@ -154,6 +154,7 @@
 
 <script lang="ts">
 import { computed, defineComponent, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useExpenseStore } from '../stores/Expense'
 import { useFriendsStore } from '../stores/Friends'
 import { useAuthStore } from '../stores/Auth'
@@ -172,6 +173,7 @@ export default defineComponent({
     const expenseStore = useExpenseStore()
     const friendsStore = useFriendsStore()
     const authStore = useAuthStore()
+    const route = useRoute()
     const search = ''
     const columnData = ref<Array<any>>([])
     const expenseResults = ref<ExpenseResults | null>(null)
@@ -238,12 +240,20 @@ export default defineComponent({
       const parsed = parseFloat(String(raw).replace(/[^0-9.-]/g, ''))
       return Number.isFinite(parsed) ? roundToCents(parsed) : null
     })
+    // Set when the page is opened from a receipt link (?expenseId=…&docId=…).
+    // loadDocuments resets the selected document once documents arrive, so the
+    // wanted document is queued here and picked up after that load.
+    const pendingDocId = ref<string | null>(null)
     const loadDocuments = async () => {
       documents.value = []
       if (selectedExpense.value && selectedExpense.value.id) {
         const result = await expenseStore.GetDocByExpenseId(selectedExpense.value.id)
         documents.value = result as DocumentDialogDto[]
-        selectedDocument.value = null
+        const wanted = pendingDocId.value
+        pendingDocId.value = null
+        const match = wanted ? documents.value.find((doc) => doc.id === wanted) : undefined
+        selectedDocument.value = match ?? null
+        if (match) await getResults()
       }
     }
 
@@ -357,6 +367,14 @@ export default defineComponent({
 
     onMounted(async () => {
       await expenseStore.GetExpensesDropdown()
+      const { expenseId, docId } = route.query
+      if (typeof expenseId === 'string') {
+        const match = expenseTitles.value.find((expense) => expense.id === expenseId)
+        if (match) {
+          pendingDocId.value = typeof docId === 'string' ? docId : null
+          selectedExpense.value = match
+        }
+      }
       try {
         friends.value = await friendsStore.getDropdownUsers()
       } catch (error) {

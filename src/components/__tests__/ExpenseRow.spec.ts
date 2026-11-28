@@ -319,6 +319,26 @@ describe('ExpenseRow.vue', () => {
     expect(vm.dialogEdit).toBe(false)
   })
 
+  it('offers View results only on processed receipts the user owns', async () => {
+    expenseStoreMock.GetDocByExpenseId.mockResolvedValue([
+      { id: 'd1', name: 'pending.pdf', url: 'http://x/d1', jobStatus: null },
+      { id: 'd2', name: 'done.pdf', url: 'http://x/d2', jobStatus: 1 }
+    ])
+    const owned = shallowMount(ExpenseRow, {
+      props: { expense: baseExpense, index: 0, isReadOnly: false }
+    })
+    ;(owned.vm as any).toggleExpand()
+    await flushPromises()
+    expect(owned.findAll('.er-view-results')).toHaveLength(1)
+
+    const shared = shallowMount(ExpenseRow, {
+      props: { expense: baseExpense, index: 0, isReadOnly: true }
+    })
+    ;(shared.vm as any).toggleExpand()
+    await flushPromises()
+    expect(shared.find('.er-view-results').exists()).toBe(false)
+  })
+
   it('shows the attach-document control when receipts are allowed', async () => {
     const wrapper = shallowMount(ExpenseRow, {
       props: { expense: baseExpense, index: 0, isReadOnly: false }

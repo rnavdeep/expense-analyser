@@ -76,7 +76,7 @@ const router = createRouter({
       path: '/docResults',
       name: 'Results',
       component: DocumentResultPageView,
-      meta: { requiresLogin: true, title: 'Result', description: 'Results' }
+      meta: { requiresLogin: true, title: 'Receipt results', description: 'Results' }
     },
     {
       path: '/notifications',
@@ -133,19 +133,12 @@ router.beforeEach(async (to, from, next) => {
   } else {
     next() // No restrictions, proceed to the route
   }
+})
 
-  // // Set the page title and meta description
-  // const defaultTitle = 'Default Title'
-  // const defaultDescription = 'Default Description'
-
-  // const title = to.meta?.title || defaultTitle
-  // document.title = title
-
-  // const description = to.meta?.description || defaultDescription
-  // const descriptionElement = document.querySelector('head meta[name="description"]')
-  // if (descriptionElement) {
-  //   descriptionElement.setAttribute('content', description)
-  // }
+// Name each browser tab after the page, so several open tabs can be told apart.
+router.afterEach((to) => {
+  const title = typeof to.meta?.title === 'string' ? to.meta.title : ''
+  document.title = title && title !== 'Home' ? `${title} · Expense Analyser` : 'Expense Analyser'
 })
 
 export default router

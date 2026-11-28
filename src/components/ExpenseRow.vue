@@ -92,6 +92,15 @@
                 target="_blank"
                 >Download</v-btn
               >
+              <v-btn
+                v-if="!isReadOnly && !canProcess(doc)"
+                size="small"
+                color="secondary"
+                variant="tonal"
+                class="er-view-results"
+                :to="{ path: '/docResults', query: { expenseId: expense.id, docId: doc.id } }"
+                >View results</v-btn
+              >
               <v-tooltip v-if="!isReadOnly" :text="`Delete ${doc.name}`" location="top">
                 <template v-slot:activator="{ props }">
                   <v-icon
@@ -232,7 +241,11 @@
             >
           </div>
 
-          <router-link v-if="hasLineItemAssignments" to="/docResults" class="er-manage-sharing-hint">
+          <router-link
+            v-if="hasLineItemAssignments"
+            :to="{ path: '/docResults', query: { expenseId: expense.id } }"
+            class="er-manage-sharing-hint"
+          >
             Manage sharing on the Document Results page
           </router-link>
         </div>
